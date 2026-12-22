@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DGSC 합병증 병기 정의 v2</title>
+<meta name="claude:search" content="당뇨병 합병증 5개 영역의 병기 1~4 정의를 레이더 차트로 찾아보는 참고 페이지. 축이나 눈금을 누르면 해당 합병증의 정의와 세부 판정 규칙이 열리고, 진단코드로 검색할 수 있다. 옅은 회색 차트 면과 흰 정의 면이 좌우로 나뉜다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f101c);--ink:light-dark(#14110f,#ecebf5);--mute:light-dark(#5a5c6b,#a9abc0);--line:light-dark(#d9dae3,#30324a);--soft:light-dark(#eef4fb,#1b2433);--blue:light-dark(#2c5a9e,#9dbdee);--field:light-dark(#f5f6f8,#171922);--grid:light-dark(#b9bec9,#4a4f61);--dot:light-dark(#5b7fb5,#8fb0e0);--shape:light-dark(#8fb8e8,#6f9bd6);--band:light-dark(#fbe3df,#3d2427);--hot:light-dark(#d9604f,#f0897a);--red:light-dark(#c42a1c,#ff8d80);--redbg:light-dark(#fdeae7,#3b1a1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid #ff9d2e;outline-offset:2px}
+h1,h2,h3,h4,p{margin:0}code{font:inherit;font-weight:600;color:var(--blue);white-space:nowrap}[hidden]{display:none!important}
+.scroll{overflow-x:auto}.split{display:grid;grid-template-columns:minmax(0,45fr) minmax(0,55fr);align-items:start}
+@media(max-width:860px){.split{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><div class="split">
+<style>
+.field{background:var(--field);border-right:1px solid var(--line);padding:28px clamp(16px,3vw,40px);position:sticky;top:0;min-height:100vh;display:flex;flex-direction:column;gap:10px}
+.field h1{font-size:clamp(26px,2.6vw,36px);line-height:1.15;font-weight:700}.field>p{color:var(--mute);font-size:15px}
+#radar{width:100%;max-width:min(660px,68vh);margin:0 auto;display:block;overflow:visible}#radar g[role=button]{cursor:pointer}#radar g:focus:not(:focus-visible){outline:none}#radar text{font-family:inherit}
+#radar .ax:hover rect{stroke:var(--dot)}#radar .tk:hover .hit{fill:var(--dot);fill-opacity:.25}
+#sum{display:flex;gap:14px;align-items:center}#sum b{font-size:44px;line-height:1;font-weight:700}#sum span{font-size:15px;line-height:1.45}
+.key{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px}.key span{display:flex;align-items:center;gap:7px}.key i{width:13px;height:13px;border-radius:50%;border:2px solid var(--dot);background:var(--dot)}.key .h{background:linear-gradient(90deg,var(--dot) 50%,transparent 50%)}.key .o{background:none}.key .s{border:0;border-radius:2px;background:var(--band);outline:1px solid var(--hot)}
+.sev{background:var(--redbg);color:var(--red);padding:1px 8px;border-radius:4px;font-weight:600}
+.pre{display:flex;flex-wrap:wrap;gap:8px}.pre button{background:var(--bg);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 14px}.pre button:hover{border-color:var(--dot)}
+@media(max-width:860px){.field{position:static;min-height:0}#radar{max-width:460px}}
+</style>
+<section class="field" aria-label="레이더 차트"><h1>DGSC 합병증 병기 정의 v2</h1><p>합병증 이름이나 눈금을 누르면 정의가 열립니다.</p>
+<svg id="radar" viewBox="-24 0 548 425" role="group" aria-label="합병증별 병기"></svg>
+<p class="key"><span><i></i>논문 기준대로 판정</span><span><i class="h"></i>대리지표로 근사</span><span><i class="o"></i>판정 불가</span><span><i class="s"></i>중증 (3기 이상)</span></p>
+<div id="sum" aria-live="polite" aria-atomic="true"></div>
+<div class="pre" aria-label="예시 모양"><button data-p="2,1,1,3,1">Fig. 1 A</button><button data-p="2,4,2,1,2">Fig. 1 B</button><button data-p="4,2,1,1,3">Fig. 1 C</button><button data-p="1,1,1,1,1">모두 1기로</button></div></section>
+<style>
+.pane{padding:0 clamp(16px,3vw,44px) 60px}
+.bar{position:sticky;top:0;background:var(--bg);z-index:2;margin:0 -14px;padding:12px 14px 0;border-bottom:1px solid var(--line);display:flex;gap:2px;overflow-x:auto}
+.bar button{flex:1 0 auto;border:0;background:none;min-height:48px;padding:0 10px;color:var(--mute);border-bottom:3px solid transparent}.bar button[aria-pressed=true]{color:var(--ink);font-weight:700;border-color:var(--blue)}
+.find{display:flex;gap:8px;margin:18px 0 0}.find input{flex:1;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 12px;font-size:16px}
+#hits{margin:8px 0 0;padding:0;list-style:none}#hits button{width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:var(--soft);padding:10px 12px;font-size:15px;line-height:1.5}#hits small{display:block;color:var(--mute);font-size:13px}#hits p{padding:10px 0;color:var(--mute)}
+.dom>header{padding:26px 0 18px}.dom h2{font-size:34px;line-height:1.1;margin-bottom:10px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px}.ghost{border:1px solid var(--line);background:none;border-radius:6px;min-height:44px;padding:0 14px;flex:none}
+.st{border-top:1px solid var(--line);padding:18px 14px;margin:0 -14px}.st.on{background:var(--soft)}
+.st>.hd{all:unset;display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:10px;width:100%;align-items:baseline}.st>button.hd{cursor:pointer}.st>.hd.long b{font-size:17px;white-space:nowrap}.note{margin:14px 0!important;color:var(--mute);font-size:15px}.todo ul{margin:6px 0 0;padding-left:18px}.todo li{margin:7px 0}.more ol{padding-left:22px}.more li{margin:5px 0}.dom>header p+p{margin-top:6px}
+.st>.hd:focus-visible{outline:3px solid #ff9d2e}
+.st>.hd b{white-space:nowrap;letter-spacing:-.03em;font-size:40px;line-height:1;font-weight:700}.st.sevr>.hd b{color:var(--red)}.st>.hd strong{font-size:19px;line-height:1.35;font-weight:600}.st>.hd strong small{display:block;font-size:13px;font-weight:400;color:var(--mute)}.st>.hd i{font-family:"IBM Plex Sans KR","Segoe UI Symbol","Malgun Gothic",sans-serif;font-style:normal;font-size:14px;color:var(--mute)}
+.def{margin:10px 0 0 56px}.def>p{color:var(--mute);font-size:14px}.def ol{margin:6px 0 0;padding:0;list-style:none}.def li.i{padding:9px 0;border-top:1px dashed var(--line);display:grid;grid-template-columns:11em minmax(0,1fr);gap:2px 14px}.def li.i:first-child{border:0}.def li.i>b{font-weight:600}
+.op{font-size:13px;font-weight:600;color:var(--mute)}.todo{background:var(--redbg);padding:10px 12px;border-radius:6px;margin-top:10px;font-size:15px}.todo b{color:var(--red)}
+details{margin-top:10px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;color:var(--blue);font-weight:600}summary::before{content:"+";font-size:22px;width:16px}details[open]>summary::before{content:"−"}summary::-webkit-details-marker{display:none}
+.st details{margin-left:56px}.rule h4{font-size:16px;margin:12px 0 4px}.rule ul{margin:0;padding-left:20px}.rule li{margin:5px 0;font-size:15.5px}.v2{font-size:12px;font-style:normal;font-weight:600;border:1px solid var(--blue);color:var(--blue);border-radius:3px;padding:0 4px;margin-right:3px}
+.more{border-top:1px solid var(--line);padding:6px 0}table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;vertical-align:top;padding:9px 10px 9px 0;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:500}.more h3{font-size:19px;margin:18px 0 6px}.more ul{padding-left:20px;margin:6px 0}
+.flash{animation:f 2.4s}@keyframes f{0%,60%{background:#ffd76b;color:#14110f}100%{background:none}}
+.wait{padding:22px 0;color:var(--mute);border-top:1px solid var(--line)}
+@media(max-width:600px){.def,.st details{margin-left:0}.def li.i{grid-template-columns:minmax(0,1fr)}.st>.hd i{grid-column:2}}
+</style>
+<main class="pane"><nav class="bar" id="bar" aria-label="합병증 선택"></nav>
+<form class="find" id="find"><input id="q" type="search" autocomplete="off" placeholder="코드·약제 찾기 (예: I25.2, 절단)" aria-label="코드나 단어로 찾기"></form><ul id="hits" aria-live="polite"></ul>
+<section class="dom" id="d-ascvd"><header><div class="head"><h2>ASCVD</h2><button class="ghost all" type="button">모두 펼치기</button></div><p>ASCVD는 진단코드로 병기 3·4를 판정하고(●), 병기 2(무증상 ASCVD)는 영상 자료가 없어 판정할 수 없습니다(○). 3과 4를 가르는 기준은 <strong>혈관이 좁아져 증상이 있지만 버티는 상태(3)</strong>인지, <strong>막혀서 조직이 죽었거나 생명이 위험한 상태(4)</strong>인지입니다.</p></header><article class="st sevr" data-s="4"><button type="button" class="hd"><b>4</b><strong>ACS, 허혈뇌졸중, 중증 하지허혈(CLTI)<small>논문(Bae 2025) 기준</small></strong><i>● (CLTI·4h는 ◐)</i></button><div class="def"><p>다음 중 하나라도 있으면 4기</p><ol><li class="i"><b>급성관상동맥증후군</b> <span><code>I21</code>·<code>I22</code>·<code>I23</code>·<code>I24</code>·<code>I20.0</code> <span class="op">AND</span> 입원 에피소드 안</span></li><li class="i"><b>허혈뇌졸중</b> <span><code>I63</code> (<code>I63.6</code> 제외) <span class="op">AND</span> 입원 에피소드 안</span></li><li class="i"><b>하지 절단</b> <span><code>Z89.4</code>–<code>Z89.7</code> <span class="op">AND</span> PAD 코드</span></li><li class="i"><b>괴저 동반 말초혈관병증</b> <span><code>E1x.51</code>, 또는 <code>E1x.71</code> + PAD 코드</span></li><li class="i"><b>이력 기반 4기 (4h)</b> <span>확인된 과거 ACS·허혈뇌졸중. 조건은 세부 판정 규칙</span></li></ol></div><details><summary>세부 판정 규칙</summary><div class="rule"><h4>병기 4: 급성 사건 (ACS, 허혈뇌졸중)</h4><ul>
+<li><i class="v2">v2</i> “같은 달 입원” 대신 <strong>입원 에피소드 포괄 규칙</strong>: 입원월 ≤ 진단월 ≤ 퇴원월인 입원이 있으면 급성 사건으로 인정 (Kim 2025: 심근경색 = <code>I21</code>·<code>I22</code> + 입원, 허혈뇌졸중 = <code>I63</code>·<code>I64</code> + 입원)</li>
+<li><i class="v2">v2</i> 주상병 구분이 있으면 주상병 코드를 우선 (국내 검증연구는 모두 주진단 기준: 서울대병원 AMI 주진단 PPV 92.0%, 허혈뇌졸중 입원+주진단+영상 PPV 92.2%)</li>
+<li>이유: 외래 추적 중에도 예전 사건 코드가 반복해서 찍히므로, 입원이 있어야 그 시기에 실제 사건이 있었다고 볼 수 있음</li>
+<li>보조 근거 (PPV 보강): 같은·인접 달 트로포닌 I·CK-MB 상승(ACS), 순환기내과·신경과 입원 진료과(뇌졸중), ticagrelor·prasugrel·GP IIb/IIIa 억제제 신규 시작</li>
+<li>Kim 2025의 허혈뇌졸중 정의에 있는 MRI·CT 조건은 자료가 없어 쓰지 않음</li>
+</ul><h4>병기 4h: 이력 기반 4기 (v2 신설)</h4><ul>
+<li>원문이 4기를 “비가역적·장애를 남기는·생명을 위협하는 합병증”으로, 병기를 “누적 손상”으로 정의하므로, 확인된 과거 ACS·허혈뇌졸중은 4기를 유지</li>
+<li>해당 조건 (하나 이상):
+<ul>
+<li>과거 심근경색 <code>I25.2</code> + 보조근거 1개 이상 (P2Y12 억제제 장기처방, <code>Z95.5</code>, 질산염, 순환기내과 외래)</li>
+<li>입원 없는 <code>I21</code>·<code>I22</code>가 서로 다른 진단월 2개 이상, 또는 <code>I25.2</code>와 공존</li>
+<li>입원 없는 <code>I63</code>이 서로 다른 진단월 2개 이상, 또는 뇌경색 후유증 <code>I69.3</code>과 공존</li>
+</ul></li>
+<li>입원 없는 <code>I21</code>·<code>I63</code>이 1개월뿐이면 3기</li>
+<li>결과표에서 4h를 따로 표시하고, 민감도분석에서 3기로 내림</li>
+</ul><h4>병기 4: 하지 절단·CLTI 대리</h4><ul>
+<li><i class="v2">v2</i> 절단 코드 확대: <code>Z89.4</code>(발·발목·발가락), <code>Z89.5</code>(무릎 이하), <code>Z89.6</code>(무릎 위), <code>Z89.7</code>(양측)</li>
+<li>절단 + PAD 코드(<code>I73.9</code>·<code>I79.2</code>·<code>E1x.5x</code>)일 때만 ASCVD 4기. PAD 코드가 없으면 신경병증 4기로 귀속 (당뇨 절단은 신경병성 궤양·감염이 원인인 경우가 많음)</li>
+<li><i class="v2">v2</i> <code>E1x.51</code>(괴저 동반 말초혈관병증), <code>E1x.71</code>(족부궤양+괴저) + PAD 코드 → CLTI 대리로 4기</li>
+<li><code>I70</code>(동맥경화)·<code>I74</code>(동맥색전)는 진단 자료에 없어 CLTI 자체는 판정할 수 없음</li>
+</ul></div></details></article><article class="st sevr" data-s="3"><button type="button" class="hd"><b>3</b><strong>안정협심증, 뇌혈관 대혈관·소혈관 질환, 파행 동반 PAD<small>논문(Bae 2025) 기준</small></strong><i>● (뇌혈관·PAD는 ◐)</i></button><div class="def"><p>다음 중 하나라도 있으면 3기. 각 코드는 서로 다른 진단월 2개 이상</p><ol><li class="i"><b>안정협심증</b> <span><code>I20.8</code>·<code>I20.9</code></span></li><li class="i"><b>만성 허혈심질환</b> <span><code>I25</code> (<code>I25.2</code> 제외)</span></li><li class="i"><b>재관류술 상태</b> <span><code>Z95.1</code>·<code>Z95.5</code></span></li><li class="i"><b>TIA</b> <span><code>G45</code> (<code>G45.4</code> 제외)</span></li><li class="i"><b>뇌 대혈관질환</b> <span><code>I65</code>·<code>I66</code>·<code>I67.2</code></span></li><li class="i"><b>뇌 소혈관질환</b> <span><code>I67.3</code></span></li><li class="i"><b>PAD</b> <span><code>I73.9</code>·<code>I79.2</code>·<code>E1x.50</code>. <code>I73.8</code>은 보조근거 동반 시</span></li></ol></div><details><summary>세부 판정 규칙</summary><div class="rule"><h4>병기 3: 만성 질환</h4><ul>
+<li>서로 다른 진단월 2개 이상 (CKD의 <code>N18</code> 규칙과 같음)</li>
+<li><i class="v2">v2</i> 추가: TIA <code>G45</code>(<code>G45.4</code> 일과성 전기억상실 제외), 뇌 대혈관질환 <code>I65</code>·<code>I66</code>·<code>I67.2</code>, 재관류술 상태 <code>Z95.1</code>(관상동맥우회로)·<code>Z95.5</code>(관상동맥 스텐트), <code>E1x.50</code>(괴저 없는 말초혈관병증)</li>
+<li><i class="v2">v2</i> 재관류술 대리: P2Y12 억제제 + 아스피린 이중항혈소판 ≥6개월은 <code>I20</code>–<code>I25</code> 코드와 함께 있을 때만 보조근거로 인정 (clopidogrel은 뇌졸중·PAD에도 단독 장기처방)</li>
+<li><i class="v2">v2</i> <code>I73.8</code>은 홍색사지통증·말단청색증 등 비동맥경화성 질환을 포함하므로 cilostazol·sarpogrelate 처방 또는 <code>E1x.5x</code>가 함께 있을 때만 인정</li>
+<li>PAD에서 <code>I73.0</code>(레이노)·<code>I73.1</code>(버거씨병)은 동맥경화가 아니므로 제외</li>
+<li>출혈뇌졸중 <code>I60</code>–<code>I62</code>는 ASCVD가 아니므로 제외</li>
+</ul></div></details></article><article class="st" data-s="2"><button type="button" class="hd"><b>2</b><strong>무증상 ASCVD<small>논문(Bae 2025) 기준</small></strong><i>○ 판정 불가</i></button><div class="def"><p>우리 자료로는 판정하지 않음. 석회화 점수·경동맥 초음파·ABI 자료 없음</p></div></article><article class="st" data-s="1"><button type="button" class="hd"><b>1</b><strong>위험인자만<small>논문(Bae 2025) 기준</small></strong><i>● 가능</i></button><div class="def"><p>합병증 근거 없음 + 위험인자: 55세 이상, 고혈압, 이상지질혈증, 과체중·비만</p></div></article><details class="more"><summary>결정 사항 (주분석 · 민감도분석)</summary><div class="scroll"><table class="stack"><thead><tr><th>항목</th><th>v2 주분석</th><th>민감도분석</th></tr></thead><tbody><tr><td data-l="항목">입원 없이 코드만 있는 <code>I21</code>·<code>I63</code></td><td data-l="v2 주분석">2개월 이상 또는 <code>I25.2</code>·<code>I69.3</code> 공존 시 4h, 1개월뿐이면 3</td><td data-l="민감도분석">4h를 3으로</td></tr><tr><td data-l="항목">과거 심근경색 <code>I25.2</code></td><td data-l="v2 주분석">보조근거 1개 이상 시 4h</td><td data-l="민감도분석">3으로</td></tr><tr><td data-l="항목">변이형협심증 <code>I20.1</code></td><td data-l="v2 주분석">제외 (혈관 경련, 동맥경화 아님)</td><td data-l="민감도분석">3으로 포함</td></tr><tr><td data-l="항목"><code>I64</code> (상세불명 뇌졸중)</td><td data-l="v2 주분석">제외 (<code>I64</code>–<code>I68</code> 정확도 71.4%로 <code>I63</code>보다 낮음)</td><td data-l="민감도분석">입원 동반 시 4로 포함</td></tr><tr><td data-l="항목">입원 인정 범위</td><td data-l="v2 주분석">입원 에피소드 포괄 (입원월~퇴원월)</td><td data-l="민감도분석">±1개월 허용</td></tr></tbody></table></div></details><details class="more"><summary>기존 판정 체계</summary><ul>
+<li>단일한 병기 체계는 없음</li>
+<li>임상 ASCVD (ACC/AHA 2018, ESC 2019/2023): ACS·심근경색 병력, 협심증, 관상동맥·말초동맥 재관류술, 뇌졸중·TIA, 동맥경화성 PAD</li>
+<li>무증상 ASCVD: 관상동맥 석회화 점수 &gt;0, 경동맥 플라크, ABI &lt;0.9</li>
+<li>PAD 중증도: Fontaine·Rutherford 분류. CLTI = 안정 시 통증, 궤양, 괴저</li>
+</ul></details></section>
+<section class="dom" id="d-ckd"><header><div class="head"><h2>CKD</h2><button class="ghost all" type="button">모두 펼치기</button></div><p>(v1과 동일 — 변경 없음)</p><p>CKD는 검사값으로 병기 2·3을, 검사값과 진단코드·투석 기록으로 병기 4를 판정합니다. 병기 4는 아래 네 가지 근거 중 하나라도 있으면 해당하고, 날짜는 그중 가장 이른 날로 둡니다.</p></header><article class="st sevr" data-s="4"><button type="button" class="hd"><b>4</b><strong>신대체요법이 필요한 말기신부전 (신장이식 병력 포함)<small>논문(Bae 2025) 기준</small></strong><i>◐ 대리지표</i></button><div class="def"><p>다음 중 하나라도 있으면 4기. 날짜는 가장 이른 날</p><ol><li class="i"><b>eGFR</b> <span>&lt;15 (CKD-EPI 2021)</span></li><li class="i"><b>말기 신장병 코드</b> <span><code>N18.0</code>·<code>N18.5</code></span></li><li class="i"><b>신장이식</b> <span><code>Z94.0</code></span></li><li class="i"><b>만성 투석</b> <span>투석 단서 구간이 90일 이상. 조건은 세부 판정 규칙</span></li></ol></div><details><summary>세부 판정 규칙</summary><div class="rule"><h4>① eGFR <15</h4><ul>
+<li>CKD-EPI 2021로 직접 계산한 값이 15 미만</li>
+</ul><h4>② 진단코드 <code>N18</code> (말기 신장병)</h4><ul>
+<li>코드: <code>N18.0</code>(2010년까지) 또는 <code>N18.5</code>(2011년부터). KCD 판이 바뀐 것이라 한 묶음으로 봅니다.</li>
+<li>자료: 확정 진단 행만 씁니다.</li>
+<li>인정 조건: 서로 다른 진단월이 2개 이상. 같은 달에 여러 번 찍힌 것은 1개월로 세고, 연속일 필요는 없습니다.</li>
+<li>날짜: 처음 찍힌 달의 1일. 진단 자료가 월 단위라 그렇게 둘 수밖에 없습니다.</li>
+</ul><h4>③ 신장이식 <code>Z94.0</code></h4><ul>
+<li><code>N18</code>과 같은 규칙: 확정 진단만, 서로 다른 진단월 2개 이상, 날짜는 처음 찍힌 달의 1일.</li>
+<li><code>Z49</code>, <code>Z99.2</code>(투석), <code>N18.6</code>은 진단 자료에 없어 쓰지 않습니다.</li>
+</ul><h4>④ 만성 투석</h4><ol type="1">
+<li>투석 단서 날짜를 모읍니다. 같은 날 여러 건은 1일로 셉니다.
+<ul>
+<li>투약 처방의 발행처가 인공신실, 복막투석실, 혈액투석실</li>
+<li>처방 메모에 “투석” 또는 단어 “HD”가 있음. HDL처럼 다른 단어의 일부인 경우는 제외. “PD”는 스테로이드 약어와 겹쳐 쓰지 않음</li>
+<li>소변 검체명이 “Dialysate”(복막투석액 검사)</li>
+<li>응급·입원·외래는 구분하지 않음</li>
+</ul></li>
+<li>구간을 나눕니다. 날짜순으로 놓고, 앞 단서와 90일 넘게 비면 새 구간으로 끊습니다.</li>
+<li>구간 길이(마지막 날 − 첫날)가 90일 이상이면 만성입니다. 구간 안에 몇 번 찍혔는지는 따지지 않습니다(규칙상 최소 2일, 보통 3일 이상).</li>
+<li>날짜는 처음으로 만성이 된 구간의 첫날. 그보다 앞에 있던 짧은 구간은 무시합니다.</li>
+</ol></div></details></article><article class="st sevr" data-s="3"><button type="button" class="hd"><b>3</b><strong>알부민뇨 &gt;300 mg/g, 또는 CKD 3–5기 (신대체요법 전)<small>논문(Bae 2025) 기준</small></strong><i>● 가능</i></button><div class="def"><p>다음 중 하나라도 있으면 3기</p><ol><li class="i"><b>eGFR</b> <span>15–59 (CKD-EPI 2021)</span></li><li class="i"><b>UACR</b> <span>&gt;300 mg/g</span></li></ol></div></article><article class="st" data-s="2"><button type="button" class="hd"><b>2</b><strong>CKD 1–2기 + 알부민뇨 30–300 mg/g<small>논문(Bae 2025) 기준</small></strong><i>● 가능</i></button><div class="def"><p>모두 만족하면 2기</p><ol><li class="i"><b>eGFR</b> <span>≥60</span></li><li class="i"><b>UACR</b> <span>30–300 mg/g</span></li></ol></div></article><article class="st" data-s="1"><button type="button" class="hd"><b>1</b><strong>위험인자만<small>논문(Bae 2025) 기준</small></strong><i>● 가능</i></button><div class="def"><p>모두 만족하면 1기 (CKD 아님)</p><ol><li class="i"><b>eGFR</b> <span>≥60</span></li><li class="i"><b>UACR</b> <span>&lt;30 mg/g</span></li></ol></div></article><article class="st" data-s="1–2"><div class="hd long"><b>1–2</b><strong>우리 자료용 추가 구분<small>논문에는 없음</small></strong><i>◐ 대리지표</i></div><div class="def"><p>모두 만족. 1과 2 중 하나지만 구분 불가</p><ol><li class="i"><b>eGFR</b> <span>≥60</span></li><li class="i"><b>알부민뇨 검사</b> <span>없음</span></li><li class="i"><b>병기 4 근거</b> <span>없음</span></li></ol></div></article><article class="st" data-s="미평가"><div class="hd long"><b>미평가</b><strong>우리 자료용 추가 구분<small>논문에는 없음</small></strong><i>○ 미평가</i></div><div class="def"><p>모두 만족하면 미평가</p><ol><li class="i"><b>eGFR</b> <span>없음</span></li><li class="i"><b>UACR</b> <span>없음</span></li><li class="i"><b>병기 4 근거</b> <span>없음</span></li></ol></div></article><p class="note">“1–2”는 알부민뇨 결과에 따라 1이나 2가 되지만, 어느 쪽이든 병기 3 미만이라 중증(병기 ≥3) 판정에는 영향이 없습니다.</p><details class="more"><summary>결정 사항</summary><ul>
+
+<li><strong><code>N18.5</code>:</strong> 투석 전 5기도 포함하는 코드지만, eGFR &lt;15와 같은 단계라 4로 두는 것이 ①과 일관됩니다.</li>
+
+</ul></details><details class="more"><summary>기존 판정 체계 (KDIGO 2024)</summary><ul>
+<li>eGFR: G1 ≥90, G2 60–89, G3a 45–59, G3b 30–44, G4 15–29, G5 &lt;15 mL/min/1.73m²</li>
+<li>알부민뇨: A1 &lt;30, A2 30–300, A3 &gt;300 mg/g</li>
+<li>3개월 이상 지속되어야 CKD로 봄. G1–G2이면서 A1이면 CKD 아님</li>
+</ul></details></section>
+<section class="dom" id="d-neuro"><header><div class="head"><h2>신경병증</h2><button class="ghost all" type="button">모두 펼치기</button></div><p>신경병증은 진단코드로 병기 3을 판정하고(●), 병기 4는 족부궤양·절단으로 근사하며(◐), 병기 2(무증상)는 신경전도검사 결과가 없어 판정할 수 없습니다(○). <strong>증상이 있는지(2 vs 3)</strong>, <strong>장애를 남겼는지(3 vs 4)</strong>로 나눕니다.</p></header><details class="more" open><summary>공통: 당뇨병성 신경병증 코드</summary><div class="rule"><ul>
+<li><i class="v2">v2</i> 핵심 코드: <code>E1x.41</code>/<code>G63.2</code>(다발신경병증), <code>E1x.42</code>/<code>G99.0</code>(자율신경병증). <code>E1x.48</code>(기타·상세불명)도 포함하되 민감도분석에서 제외해 봄</li>
+<li><i class="v2">v2</i> 단일신경병증 <code>E1x.40</code>/<code>G59.0</code>은 원위부 대칭성 다발신경병증이 아니므로 주분석에서 빼고 민감도분석에서 3으로 포함</li>
+<li>서로 다른 진단월 2개 이상</li>
+<li>제외: 당뇨와 관계없는 신경병증 <code>G56</code>(손목굴증후군 등), <code>G57</code>, <code>G58</code>, <code>G60</code>(유전성), <code>G61</code>(염증성), <code>G62</code>(상세불명 다발신경병증 — 아래 결정 사항 참고)</li>
+</ul></div></details><article class="st sevr" data-s="4"><button type="button" class="hd"><b>4</b><strong>장애를 남긴 신경병증<small>논문(Bae 2025) 기준</small></strong><i>◐ 대리지표</i></button><div class="def"><p>다음 중 하나라도 있으면 4기</p><ol><li class="i"><b>당뇨병성 족부궤양</b> <span><code>E1x.70</code>·<code>E1x.71</code> (PAD 코드 없음)</span></li><li class="i"><b>하지 절단</b> <span><code>Z89.4</code>–<code>Z89.7</code> <span class="op">AND</span> 당뇨병성 신경병증 코드 (PAD 코드 없음)</span></li></ol></div><details><summary>세부 판정 규칙</summary><div class="rule"><h4>병기 4: 장애를 남긴 신경병증</h4><ul>
+<li><i class="v2">v2</i> 당뇨병성 족부궤양 <code>E1x.70</code>, 족부궤양+괴저 <code>E1x.71</code>: PAD 코드(<code>I73.9</code>·<code>I79.2</code>·<code>E1x.5x</code>)가 없으면 신경병성으로 보고 4. PAD 코드가 있으면 ASCVD 4(CLTI 대리)로 귀속</li>
+<li><i class="v2">v2</i> 절단 <code>Z89.4</code>–<code>Z89.7</code>(발·발목·발가락, 무릎 이하, 무릎 위, 양측) AND 당뇨병성 신경병증 코드. PAD 코드가 있으면 ASCVD 4기와 신경병증 4기를 모두 부여할 수 있음</li>
+<li>족부궤양 <code>L97</code>·샤르코 관절 <code>M14</code> 코드는 진단 자료에 없어 쓰지 않음</li>
+</ul></div></details></article><article class="st sevr" data-s="3"><button type="button" class="hd"><b>3</b><strong>증상 있는 신경병증<small>논문(Bae 2025) 기준</small></strong><i>● 가능</i></button><div class="def"><p>다음 중 하나라도 있으면 3기. 서로 다른 진단월 2개 이상</p><ol><li class="i"><b>다발신경병증</b> <span><code>E1x.41</code> <span class="op">OR</span> <code>G63.2</code></span></li><li class="i"><b>자율신경병증</b> <span><code>E1x.42</code> <span class="op">OR</span> <code>G99.0</code></span></li><li class="i"><b>기타·상세불명</b> <span><code>E1x.48</code></span></li></ol></div><details><summary>세부 판정 규칙</summary><div class="rule"><h4>병기 3: 증상 있는 신경병증</h4><ul>
+<li>당뇨병성 신경병증 코드 AND 병기 4 근거 없음</li>
+<li>보조 근거 (단독으로 판정하지 않음)
+<ul>
+<li>thioctic acid(<code>A16AX01</code>): 국내에서 DPN 처방 약제 중 가장 흔하지만(약 52–55%) 비특이적 저림·예방 목적으로도 처방됨</li>
+<li>가바펜틴·프레가발린·둘록세틴·아미트립틸린·노르트립틸린: 대상포진후신경통·척추질환·우울에도 씀</li>
+</ul></li>
+<li><i class="v2">v2</i> 안정 시 빈맥은 β차단제·빈혈·갑상선기능항진·탈수로 교란되므로 병기 근거에서 빼고 기술통계로만 사용</li>
+</ul></div></details></article><article class="st" data-s="2"><button type="button" class="hd"><b>2</b><strong>무증상 신경병증<small>논문(Bae 2025) 기준</small></strong><i>○ 판정 불가</i></button><div class="def"><p>우리 자료로는 판정하지 않음. 신경전도검사·모노필라멘트 검사 결과 없음</p></div><details><summary>세부 판정 규칙</summary><div class="rule"><h4>병기 2: 무증상 신경병증</h4><ul>
+<li>판정하지 않음 (신경전도검사·모노필라멘트 검사 결과 없음)</li>
+</ul></div></details></article><article class="st" data-s="1"><button type="button" class="hd"><b>1</b><strong>위험인자만<small>논문(Bae 2025) 기준</small></strong><i>● 가능</i></button><div class="def"><p>신경병증 코드 없음</p></div></article><details class="more"><summary>결정 사항 (주분석 · 민감도분석)</summary><div class="scroll"><table class="stack"><thead><tr><th>항목</th><th>v2 주분석</th><th>민감도분석</th></tr></thead><tbody><tr><td data-l="항목"><code>G62.9</code> (상세불명 다발신경병증)</td><td data-l="v2 주분석">제외</td><td data-l="민감도분석"><code>G62.9</code> 2개월 이상 AND 다른 원인 코드 없음(<code>G62.0</code> 약물성, <code>G62.1</code> 알코올성, <code>G61.8</code> CIDP, <code>E53</code>.8 B12 결핍, 항암화학요법 이력) → 3 (possible DPN)</td></tr><tr><td data-l="항목">thioctic acid 단독</td><td data-l="v2 주분석">판정 근거로 쓰지 않음 (보조근거만)</td><td data-l="민감도분석">당뇨 + thioctic acid ≥90일 + (가바펜티노이드·둘록세틴·TCA 중 1종) → 3 (probable DPN)</td></tr><tr><td data-l="항목">병기 4 범위</td><td data-l="v2 주분석">족부궤양 <code>E1x.70</code>·<code>E1x.71</code> + 절단 <code>Z89.4</code>–<code>Z89.7</code></td><td data-l="민감도분석">① 샤르코 관절 대리(<code>E1x.60</code>·<code>E1x.72</code> + 정형외과 진료) ② 중증 자율신경병증(<code>E1x.42</code>/<code>G99.0</code> + 기립성저혈압 <code>I95.1</code> 또는 midodrine 반복처방, 또는 위마비) → 4</td></tr><tr><td data-l="항목">단일신경병증 <code>E1x.40</code>·<code>G59.0</code></td><td data-l="v2 주분석">제외</td><td data-l="민감도분석">3으로 포함</td></tr></tbody></table></div></details><details class="more"><summary>기존 판정 체계</summary><ul>
+<li>Toronto 합의 (2010): 무증상(신경전도검사 이상만) / 가능 / 개연 / 확진</li>
+<li>Dyck 분류: N0 정상 / N1 무증상 / N2 증상 있음 / N3 장애 (원문 4기 “disabling neuropathy”에 가장 가까움)</li>
+<li>KCD-8 세분류: <code>E1x.40</code> 단일신경병증(<code>G59.0</code>), <code>E1x.41</code> 다발신경병증(<code>G63.2</code>), <code>E1x.42</code> 자율신경병증(<code>G99.0</code>), <code>E1x.48</code> 기타·상세불명, <code>E1x.70</code> 족부궤양, <code>E1x.71</code> 족부궤양+괴저, <code>E1x.72</code> 기타 족부합병증</li>
+</ul></details></section>
+<section class="dom" id="d-retina"><header><div class="head"><h2>망막병증</h2><button class="ghost all" type="button">모두 펼치기</button></div><p>망막병증은 안저·시력 자료가 없어 모든 병기를 진단코드와 안과 치료력으로 근사합니다(◐). 병기 2·3은 <strong>황반부종이 있는지, 증식(신생혈관)으로 넘어갔는지</strong>로, 3·4는 <strong>고위험 증식이나 시력상실까지 갔는지</strong>로 나눕니다.</p></header><details class="more" open><summary>공통: 망막병증 코드</summary><div class="rule"><ul>
+<li><i class="v2">v2</i> <code>H36.0</code>(당뇨병성 망막병증) OR <strong><code>E1x.31</code>·<code>E1x.32</code>·<code>E1x.33</code></strong>, 서로 다른 진단월 2개 이상</li>
+<li><i class="v2">v2</i> <code>E1x.3x</code> 전체를 쓰지 않음: <code>E1x.34</code>(당뇨병성 백내장)·<code>E1x.38</code>(기타 눈합병증)이 망막병증으로 잘못 분류됨</li>
+<li>병기 2·3·4 모두 이 코드가 있어야 함. 코드가 없으면 병기 1</li>
+</ul></div></details><article class="st sevr" data-s="4"><button type="button" class="hd"><b>4</b><strong>고위험 PDR, 상당한 시력상실<small>논문(Bae 2025) 기준</small></strong><i>◐ 대리지표</i></button><div class="def"><p>망막병증 코드 <span class="op">AND</span> 다음 중 하나</p><ol><li class="i"><b>시력상실</b> <span>양안 실명·중증 시력장애 <code>H54.0</code>·<code>H54.1</code></span></li><li class="i"><b>고위험 PDR 대리</b> <span><code>E1x.32</code> <span class="op">AND</span> (유리체출혈 <code>H43.1</code> <span class="op">OR</span> 견인망막박리 <code>H33.4</code>)</span></li></ol></div><details><summary>세부 판정 규칙</summary><div class="rule"><h4>병기 4: 시력상실·고위험 PDR</h4><ul>
+<li><i class="v2">v2</i> 시력상실: 망막병증 코드 AND <code>H54.0</code>(양안 실명) 또는 <code>H54.1</code>(양안 중증 시력장애). <code>H54.2</code>·<code>H54.3</code>·<code>H54.6</code>(중등도·경도)은 4기 근거 아님</li>
+<li><i class="v2">v2</i> <code>H54</code> 단독(망막병증 코드 없음)은 백내장·녹내장·황반변성 원인 가능성이 커서 병기를 올리지 않고 “시력장애-원인불명”으로 표시만 함</li>
+<li><i class="v2">v2</i> 고위험 PDR 대리: 증식 코드 <code>E1x.32</code> AND (유리체출혈 <code>H43.1</code> OR 견인망막박리 <code>H33.4</code>).</li>
+</ul></div></details></article><article class="st sevr" data-s="3"><button type="button" class="hd"><b>3</b><strong>황반부종 동반 NPDR, 고위험이 아닌 PDR<small>논문(Bae 2025) 기준</small></strong><i>◐ 대리지표</i></button><div class="def"><p>망막병증 코드 <span class="op">AND</span> 다음 중 하나</p><ol><li class="i"><b>증식</b> <span><code>E1x.32</code></span></li><li class="i"><b>황반부종</b> <span>안내 anti-VEGF 또는 안내 스테로이드 투여월 ±3개월 안에 망막병증 코드 <span class="op">AND</span> 황반변성·망막정맥폐쇄 코드 없음</span></li></ol></div><details><summary>세부 판정 규칙</summary><div class="rule"><h4>병기 3: 증식 또는 황반부종</h4><ul>
+<li>증식 망막병증 코드 <code>E1x.32</code> (고위험 대리 조건이 없으면 3)</li>
+<li><i class="v2">v2</i> 황반부종 정의: 안내 anti-VEGF 또는 안내 스테로이드 투여월 ±3개월 안에 망막병증 코드가 있고, 같은 기간 황반변성(<code>H35.3</code>)·망막정맥폐쇄(<code>H34.8</code>) 코드가 없음
+<ul>
+<li>근거: 대만 4개 병원 검증에서 DME 코드 단독 PPV 26.4% → 3개월 내 anti-VEGF 병용 시 100%</li>
+<li>안내 anti-VEGF: ranibizumab <code>S01LA04</code>, aflibercept <code>S01LA05</code>·<code>L01XX44</code>, brolucizumab <code>S01LA06</code>, faricimab <code>S01LA09</code>, bevacizumab <code>L01FG01</code>. bevacizumab은 약품명 ‘안과용’ OR 발행처·약품진료과 안과인 처방만 (항암용 제외)</li>
+<li>안내 스테로이드: triamcinolone <code>S01BA05</code>(안과 발행 처방만), dexamethasone <code>S01BA01</code>은 안내 임플란트만 (점안제·전신 제형 제외)</li>
+</ul></li>
+<li><i class="v2">v2</i> 망막부종 <code>H35.80</code>은 황반부종 판정 근거에서 빼고 보조근거로만 사용 (망막정맥폐쇄·포도막염·백내장 수술 후 낭포황반부종에도 쓰임)</li>
+</ul></div></details></article><article class="st" data-s="2"><button type="button" class="hd"><b>2</b><strong>황반부종 없는 NPDR<small>논문(Bae 2025) 기준</small></strong><i>◐ 대리지표</i></button><div class="def"><p>모두 만족하면 2기</p><ol><li class="i"><b>망막병증 코드</b> <span>있음 (<code>H36.0</code>·<code>E1x.31</code>·<code>E1x.32</code>·<code>E1x.33</code>)</span></li><li class="i"><b>병기 3·4 근거</b> <span>없음</span></li></ol></div><details><summary>세부 판정 규칙</summary><div class="rule"><h4>병기 2: 황반부종 없는 비증식</h4><ul>
+<li>망막병증 코드 AND 병기 3·4 근거 없음</li>
+<li><code>E1x.31</code>(비증식), <code>E1x.33</code>(상세불명), <code>H36.0</code>만 있는 경우 모두 여기에 해당</li>
+</ul></div></details></article><article class="st" data-s="1"><button type="button" class="hd"><b>1</b><strong>위험인자만<small>논문(Bae 2025) 기준</small></strong><i>● 가능</i></button><div class="def"><p>망막병증 코드 없음</p></div></article><details class="more"><summary>결정 사항 (주분석 · 민감도분석)</summary><div class="scroll"><table class="stack"><thead><tr><th>항목</th><th>v2 주분석</th><th>민감도분석</th></tr></thead><tbody><tr><td data-l="항목">망막부종 <code>H35.80</code></td><td data-l="v2 주분석">보조근거만 (단독으로 3 판정 안 함)</td><td data-l="민감도분석">—</td></tr><tr><td data-l="항목"><code>H54</code> 단독</td><td data-l="v2 주분석">병기 올리지 않음, 원인불명 표시</td><td data-l="민감도분석">단안 실명·중증(<code>H54.4</code>·<code>H54.5</code>) + 망막병증 코드 → 4</td></tr><tr><td data-l="항목">고위험 PDR 대리</td><td data-l="v2 주분석"><code>E1x.32</code> + <code>H43.1</code>·<code>H33.4</code> → 4</td><td data-l="민감도분석">대리 규칙 제외 (PDR 모두 3)</td></tr><tr><td data-l="항목">범망막광응고술(PRP)</td><td data-l="v2 주분석">자료 없음 — 확보 시 Kim 2025 정의(<code>H36.0</code> + S5160/S5161 = PDR) 적용</td><td data-l="민감도분석">—</td></tr></tbody></table></div></details><details class="more"><summary>기존 판정 체계</summary><ul>
+<li>ICDR (Wilkinson 2003): 정상 / 경도 NPDR / 중등도 NPDR / 중증 NPDR (4-2-1 규칙) / PDR</li>
+<li>황반부종(DME): 위와 별도 축</li>
+<li>고위험 PDR (DRS 기준): 일정 크기 이상의 시신경유두 신생혈관, 또는 유리체·망막앞 출혈을 동반한 신생혈관</li>
+<li>KCD-8 세분류 (대한내분비학회 코딩 길라잡이): <code>E1x.31</code> 비증식, <code>E1x.32</code> 증식, <code>E1x.33</code> 기타·상세불명 망막병증, <code>E1x.34</code> 당뇨병성 백내장, <code>E1x.38</code> 기타 눈합병증. 미국 ICD-10-CM(<code>E11.31</code> 상세불명, <code>E11.32</code> 경도 NPDR, <code>E11.35</code> PDR)과 번호 의미가 다름. KCD에는 DME 전용 코드가 없음 (<code>H35.80</code> 망막부종이 가장 가까움)</li>
+</ul></details></section>
+<section class="dom" id="d-hf"><header><div class="head"><h2>심부전</h2><button class="ghost all" type="button">모두 펼치기</button></div><p>심부전은 진단코드·입원·약제로 병기 3을 판정하고(●), 병기 2는 BNP·NT-proBNP와 구조 코드로, 병기 4는 이식·반복 입원·약제로 근사합니다(◐). ASCVD와 달리 <strong>증상이 있는지(2 vs 3)</strong>, <strong>약으로 조절되는지(3 vs 4)</strong>로 나눕니다.</p></header><article class="st sevr" data-s="4"><button type="button" class="hd"><b>4</b><strong>진행 심부전 (ACC/AHA D단계)<small>논문(Bae 2025) 기준</small></strong><i>◐ 대리지표</i></button><div class="def"><p>다음 중 하나라도 있으면 4기. "추정 진행 심부전"으로 표기</p><ol><li class="i"><b>심장이식</b> <span><code>Z94.1</code> (1회)</span></li><li class="i"><b>반복 입원</b> <span>심부전 입원이 12개월 안에 2회 이상 (입원 에피소드 기준)</span></li><li class="i"><b>강심제</b> <span>심부전 입원 중 milrinone·levosimendan·dobutamine (패혈증 제외)</span></li></ol></div><details><summary>세부 판정 규칙</summary><div class="rule"><h4>병기 4</h4><ul>
+<li><i class="v2">v2</i> 심장이식 <code>Z94.1</code>: 상태 코드라 1회만 있어도 인정 (2개월 요건 삭제)</li>
+<li>반복 입원: <code>I50</code>이 입원 에피소드 안(입원월 ≤ 진단월 ≤ 퇴원월)에 있으면 “심부전 입원”으로 세고, 12개월 안에 2회 이상. 한 입원이 월 경계에 걸쳐 두 달로 찍힌 것은 1회로 셈</li>
+<li><i class="v2">v2</i> 약제:
+<ul>
+<li>강심제는 milrinone·levosimendan·dobutamine만 인정. dopamine은 패혈성 쇼크·서맥에 흔히 써서 제외. 같은 달 패혈증(<code>A40</code>–<code>A41</code>, <code>R57.2</code>) 코드가 있으면 dobutamine도 제외</li>
+<li>tolvaptan: 심부전 입원 중이면서 다낭신(<code>Q61.2</code>·<code>Q61.3</code>)·SIADH(<code>E22.2</code>) 코드가 없을 때만 인정</li>
+<li>고용량 루프이뇨제(외래 경구 furosemide ≥160 mg/일 또는 등가량, ≥90일 지속): 주분석에서 제외, 민감도분석에서만 사용</li>
+</ul></li>
+<li>입원 횟수만으로는 HFA 4개 기준을 다 확인할 수 없으므로 결과표에 “추정 진행 심부전(claims-defined)”으로 표기 (미국 행정자료 알고리즘 PPV: 입원 2회 + 진행 징후 1개 60.5%, 입원 1회 36.4%)</li>
+</ul></div></details></article><article class="st sevr" data-s="3"><button type="button" class="hd"><b>3</b><strong>증상 있는 심부전<small>논문(Bae 2025) 기준</small></strong><i>● 가능</i></button><div class="def"><p>심부전 코드 <span class="op">AND</span> 근거 중 하나</p><ol><li class="i"><b>심부전 코드</b> <span><code>I50</code>·<code>I11.0</code>·<code>I13.0</code>·<code>I13.2</code></span></li><li class="i"><b>근거</b> <span>입원 에피소드 <span class="op">OR</span> 외래 서로 다른 진단월 2개 이상 <span class="op">OR</span> 심부전 특이 약제 처방</span></li></ol></div><details><summary>세부 판정 규칙</summary><div class="rule"><h4>병기 3</h4><ul>
+<li>심부전 코드가 입원 에피소드 안에 있으면 인정 (Kim 2025: 심부전 = <code>I50</code> + 입원)</li>
+<li><i class="v2">v2</i> 입원 없는 <code>I50</code>은 외래 서로 다른 진단월 2개 이상이면 인정 (국내 NHIS 관행 “입원 ≥1 또는 외래 ≥2”). 1개월뿐이면 약제 근거 필요</li>
+<li><i class="v2">v2</i> 심부전 약제 근거:
+<ul>
+<li><strong>SGLT2 억제제는 제외</strong> (당뇨 코호트에서 혈당강하제로 처방되어 심부전과 구분 불가)</li>
+<li>심부전 특이 약제 1종 이상: sacubitril/valsartan(<code>C09DX04</code>), ivabradine(<code>C01EB17</code>), vericiguat</li>
+<li>또는 루프이뇨제 + (MRA 또는 심부전용 β차단제[carvedilol·bisoprolol·metoprolol succinate·nebivolol]) 동시 처방, 서로 다른 2개월 이상</li>
+</ul></li>
+<li><i class="v2">v2</i> <code>I42</code>(심근병증)·<code>I43</code>은 <code>I50</code>·심부전 약제와 함께 있으면 3, 단독이면 구조적 심질환으로 2 (민감도)</li>
+</ul></div></details></article><article class="st" data-s="2"><button type="button" class="hd"><b>2</b><strong>pre-HF<small>논문(Bae 2025) 기준</small></strong><i>◐ 대리지표</i></button><div class="def"><p>다음 중 하나 <span class="op">AND</span> 심부전 코드 없음 <span class="op">AND</span> "미진단 심부전 의심" 아님</p><ol><li class="i"><b>NP 상승 지속</b> <span>안정 외래 BNP ≥50 <span class="op">OR</span> NT-proBNP ≥125 pg/mL</span></li><li class="i"><b>구조 코드</b> <span><code>I25.5</code></span></li></ol></div><details><summary>세부 판정 규칙</summary><div class="rule"><h4>병기 2</h4><ul>
+<li><i class="v2">v2</i> 기준치: 주분석은 ADA 2022 당뇨 합의 기준 (BNP ≥50, NT-proBNP ≥125 pg/mL)</li>
+<li><i class="v2">v2</i> 안정 외래 값만 사용: 측정월과 전후 1개월에 입원·응급실 방문이 없고, 같은 달 ACS·폐색전증(<code>I26</code>)·패혈증 코드가 없는 측정치</li>
+<li><i class="v2">v2</i> 지속성: 3개월 이상 간격의 2회 이상 측정이 모두 기준 이상, 또는 안정 외래 측정치 중앙값이 기준 이상</li>
+<li><i class="v2">v2</i> 구조 코드: <code>I25.5</code>(허혈성 심근병증)는 유지. <code>I11.9</code>는 주분석에서 제외 (단순 고혈압·심전도 LVH에도 광범위하게 붙음)</li>
+<li><i class="v2">v2</i> eGFR &lt;30은 판정 보류가 아니라 분리 보고 (신기능 저하 시 NP 상승은 심부전 위험과 사망을 함께 반영하므로 빼면 고위험군이 사라짐)</li>
+<li><i class="v2">v2</i> 심부전 코드 없이 NP가 매우 높은 사람은 pre-HF가 아니라 “미진단 심부전 의심(2*)“으로 따로 분류</li>
+<li>검사를 받지 않은 사람은 병기 1이 아니라 미평가. 심부전 영역 병기 분포는 측정자/미측정자 분모를 나눠 보고하고, 측정 여부를 결정한 요인(연령, CKD, 심방세동, 순환기 진료)을 기술</li>
+
+</ul></div></details></article><article class="st" data-s="2*"><div class="hd"><b>2*</b><strong>우리 자료용 추가 구분<small>논문에는 없음</small></strong><i>◐ 대리지표</i></div><div class="def"><p>미진단 심부전 의심: 심부전 코드 없음 <span class="op">AND</span> 다음 중 하나</p><ol><li class="i"><b>안정 외래 NT-proBNP 반복 초과</b> <span>&lt;50세 ≥450, 50–74세 ≥900, ≥75세 ≥1,800 pg/mL</span></li><li class="i"><b>루프이뇨제</b> <span>반복 처방</span></li></ol></div></article><article class="st" data-s="1"><button type="button" class="hd"><b>1</b><strong>위험인자만<small>논문(Bae 2025) 기준</small></strong><i>● 가능</i></button><div class="def"><p>당뇨 자체가 A단계</p></div></article><article class="st" data-s="미평가"><div class="hd long"><b>미평가</b><strong>우리 자료용 추가 구분<small>논문에는 없음</small></strong><i>○ 미평가</i></div><div class="def"><p>모두 만족하면 미평가</p><ol><li class="i"><b>심부전 코드</b> <span>없음</span></li><li class="i"><b>BNP·NT-proBNP 검사</b> <span>없음</span></li><li class="i"><b>구조 코드</b> <span>없음</span></li></ol></div></article><details class="more"><summary>결정 사항 (주분석 · 민감도분석)</summary><div class="scroll"><table class="stack"><thead><tr><th>항목</th><th>v2 주분석</th><th>민감도분석</th></tr></thead><tbody><tr><td data-l="항목">입원 없이 <code>I50</code> 코드만 있는 사람</td><td data-l="v2 주분석">외래 2개월 이상이면 3, 1개월이면 약제 필요</td><td data-l="민감도분석">외래 1개월도 3</td></tr><tr><td data-l="항목"><code>I11.9</code> 병기 2 근거</td><td data-l="v2 주분석">제외</td><td data-l="민감도분석">포함</td></tr><tr><td data-l="항목"><code>I25.5</code> (심부전 코드 없음)</td><td data-l="v2 주분석">2 (심부전 약제 동반 시 3)</td><td data-l="민감도분석">—</td></tr><tr><td data-l="항목">BNP·NT-proBNP 기준치</td><td data-l="v2 주분석">ADA 2022 (BNP ≥50, NT-proBNP ≥125), 안정 외래·지속</td><td data-l="민감도분석">① BNP ≥35 (Universal Definition) ② HFA 2023 연령보정 NT-proBNP (&lt;50세 ≥125, 50–74세 ≥250, ≥75세 ≥500) ③ 심방세동(<code>I48</code>)은 기준 20–30% 상향 ④ BMI 30–34.9 / 35–39.9 / ≥40에서 NT-proBNP 기준 25% / 30% / 40% 하향</td></tr><tr><td data-l="항목">미진단 심부전 의심 (2*)</td><td data-l="v2 주분석">2와 분리 표시</td><td data-l="민감도분석">3으로 재분류</td></tr><tr><td data-l="항목">D단계 정의</td><td data-l="v2 주분석">12개월 내 입원 ≥2회 OR 이식 OR 강심제</td><td data-l="민감도분석">엄격: 입원 ≥2회 AND (강심제 OR 이식) / 고용량 루프이뇨제 추가</td></tr></tbody></table></div></details><details class="more"><summary>기존 판정 체계 (ACC/AHA/HFSA 2022)</summary><ul>
+<li>A (위험군): 당뇨·고혈압 등 위험인자만 있음</li>
+<li>B (pre-HF): 증상은 없고 구조적 이상(EF 저하, 좌심실비대, 심방·심실 확장, 판막질환), 충만압 상승, 또는 위험인자 + NP 상승 · 트로포닌 지속 상승 중 하나</li>
+<li>당뇨 특이 기준 (ADA 2022 consensus, Pop-Busui): stage B 선별 기준 BNP ≥50 pg/mL, NT-proBNP ≥125 pg/mL</li>
+<li>C (증상 있는 심부전): 숨참, 부종, 피로 등 증상이 있었거나 있음</li>
+<li>D (진행 심부전): 최적 치료에도 일상을 방해하는 증상, 반복 입원 → 강심제, 보조장치(LVAD), 이식. HFA-ESC 2018 진행 심부전 기준은 12개월 내 1회 초과 입원 등 4개 기준을 모두 요구</li>
+</ul></details></section>
+<section class="dom" id="d-common"><header><h2>공통 규칙</h2></header><div class="more"><p>합병증 5개 영역(ASCVD, 심부전, CKD, 망막병증, 신경병증)에 병기 1~4를 따로 매기고, 영역마다 “기존 판정 체계 → 논문(Bae 2025) 기준 → 우리 자료로 볼 수 있는 수준” 순서로 정리한다.</p><div class="scroll"><table class="stack"><thead><tr><th>항목</th><th>내용</th><th>출처</th></tr></thead><tbody><tr><td data-l="항목">영역별 판정</td><td data-l="내용">5개 영역에 병기를 각각 매김</td><td data-l="출처">Bae 2025 Table 2 각주</td></tr><tr><td data-l="항목">전체 병기</td><td data-l="내용">5개 영역 중 가장 높은 값</td><td data-l="출처">자체 규칙 (논문에는 합치는 규칙 없음)</td></tr><tr><td data-l="항목">중증당뇨병</td><td data-l="내용">대사 등급 ≥3 또는 합병증 병기 ≥3</td><td data-l="출처">Bae 2025</td></tr><tr><td data-l="항목">근거 없음</td><td data-l="내용">“병기 없음”이 아니라 “미평가”</td><td data-l="출처">자체 규칙</td></tr><tr><td data-l="항목">병기 1</td><td data-l="내용">합병증 근거 없음 + 위험인자(55세 이상, 고혈압, 이상지질혈증, 과체중·비만)</td><td data-l="출처">Bae 2025 Table 2</td></tr></tbody></table></div><h3>판정 수준 표시</h3><ul>
+<li>● 가능: 논문 기준대로 판정할 수 있음</li>
+<li>◐ 대리지표: 간접 근거로 근사만 가능</li>
+<li>○ 미평가: 판정할 근거가 없음</li>
+</ul><h3>자료원</h3><div class="scroll"><table class="stack"><thead><tr><th>자료</th><th>단위</th><th>병기에 쓰는 내용</th></tr></thead><tbody><tr><td data-l="자료">진단</td><td data-l="단위">진단 등록일</td><td data-l="병기에 쓰는 내용">ICD-10 세부코드, 주상병 여부, 확정상병 여부</td></tr><tr><td data-l="자료">혈액</td><td data-l="단위">일 단위</td><td data-l="병기에 쓰는 내용">혈청 Cr, Cystatin C eGFR, BNP·NT-proBNP, 트로포닌, 지질 등</td></tr><tr><td data-l="자료">뇨</td><td data-l="단위">일 단위</td><td data-l="병기에 쓰는 내용">UACR, 요단백, 요 Cr, 24시간 소변, 요스틱 알부민, Dialysate 검체</td></tr><tr><td data-l="자료">수진</td><td data-l="단위">일 단위</td><td data-l="병기에 쓰는 내용">외래·입원·응급 구분, 입·퇴원일, 진료과, 사망일시</td></tr><tr><td data-l="자료">신체계측</td><td data-l="단위">월 단위 중앙값</td><td data-l="병기에 쓰는 내용">키, 체중, BMI, SBP, DBP, PR</td></tr><tr><td data-l="자료">투약</td><td data-l="단위">처방 단위</td><td data-l="병기에 쓰는 내용">ATC, 발행처, 투약일수, 1일 투여량</td></tr></tbody></table></div><h3>병기 1 위험인자 정의 (전 영역 공통, Kim 2025 운영정의 기준)</h3><ul>
+<li>나이: 55세 이상</li>
+<li>고혈압: <code>I10</code>–<code>I13</code>·<code>I15</code> + 항고혈압제 연 1회 이상, 또는 혈압 ≥140/90</li>
+<li>이상지질혈증: <code>E78</code> + 지질강하제 연 1회 이상, 또는 TC ≥240 mg/dL</li>
+<li>과체중·비만: 기준치는 논문에 없음 (국내 기준이면 ≥23 / ≥25)</li>
+</ul><h3>진단 자료 공통 규칙 (전 영역)</h3><ul>
+<li>자료: 진단 자료의 세부코드 기준. 3자리 코드 열은 질환 묶음이라 세부코드와 다를 수 있음</li>
+<li>확정 진단 행만 사용</li>
+<li>날짜: 처음 찍힌 달의 1일 (진단 자료가 월 단위)</li>
+<li><i class="v2">v2</i> 만성 코드는 서로 다른 진단월 2개 이상. 급성 사건(ACS·뇌졸중·심부전 입원)은 입원 1회로 충분. 이식 상태 코드(<code>Z94.0</code>은 CKD 규칙 유지, <code>Z94.1</code>)는 v2에서 1회로 인정</li>
+</ul></div><div class="more"><h3>민감도분석 목록 (v2 신설)</h3><ol type="1">
+<li>ASCVD: 4h를 3으로 하향 / <code>I20.1</code>·<code>I64</code> 포함 / 입원 ±1개월 허용</li>
+<li>심부전: NP 기준 비교(BNP ≥35 vs ADA ≥50 vs HFA 연령보정) / 미진단 심부전 의심(2*)을 3으로 재분류 / 4기 엄격 정의(입원 ≥2회 AND 강심제 또는 이식)</li>
+<li>망막병증: 고위험 PDR 대리 규칙 제외 / <code>H54.4</code>·<code>H54.5</code> 포함</li>
+<li>신경병증: <code>G62.9</code>·thioctic acid 기반 possible·probable DPN 포함 / 단일신경병증 포함 / 자율신경병증·샤르코 4기 포함</li>
+<li>공통: 만성 코드 진단월 2개 → 1개 완화 / 2개 → 3개 강화</li>
+</ol></div><details class="more"><summary>출처</summary><ul>
+<li>Bae JH et al. Defining Severe Diabetes Mellitus: A Consensus Framework for Grading and Staging Diabetes. Diabetes Metab J 2025;49:1141-1154 (doi:10.4093/dmj.2025.0739) — 병기 정의 (Table 2)</li>
+<li>Kim KS, Kim B, Han K. Big Data Research for Diabetes-Related Diseases Using the Korean NHID. Diabetes Metab J 2025;49:13-21 (doi:10.4093/dmj.2024.0780) — 질환별 운영정의 (Table 1)</li>
+<li>KDIGO 2024 CKD Guideline — eGFR·알부민뇨 구간</li>
+<li>Park et al. Int J Arrhythm 2019;20:5 (doi:10.1186/s42444-019-0005-0) — 서울대병원 AMI·뇌졸중 코드 검증 (v2 추가)</li>
+<li>ESC 2023 당뇨 환자 심혈관질환 관리 지침, 2019 ESC/EAS 이상지질혈증 지침 — documented ASCVD 정의 (v2 추가)</li>
+<li>Heidenreich PA et al. 2022 AHA/ACC/HFSA Guideline for the Management of Heart Failure. Circulation 2022 (doi:10.1161/CIR.0000000000001063) — 심부전 A–D단계</li>
+<li>Pop-Busui R et al. Heart Failure: An Underappreciated Complication of Diabetes. A Consensus Report of the ADA. Diabetes Care 2022;45:1670-1690 — 당뇨 pre-HF NP 기준 (v2 추가)</li>
+<li>Crespo-Leiro MG et al. Advanced heart failure: a position statement of the HFA of the ESC. Eur J Heart Fail 2018 (doi:10.1002/ejhf.1236) — 진행 심부전 기준 (v2 추가)</li>
+<li>Bayes-Genis A et al. HFA 2023 natriuretic peptide consensus. Eur J Heart Fail 2023 (doi:10.1002/ejhf.3036) — 연령·비만 보정 NP 기준 (v2 추가)</li>
+<li>Dunlay SM et al. Mayo Clin Proc Innov Qual Outcomes 2022 — 행정자료 기반 진행 심부전 알고리즘 성능 (v2 추가)</li>
+<li>대한내분비학회 보험위원회. 내분비질환(당뇨병) 코딩 길라잡이 (KCD-8) — E1x 세분류 (v2 추가)</li>
+<li>Huang·Shao 등. Clin Epidemiol 2026 — 대만 다기관 DME 코드 검증 (v2 추가)</li>
+<li>Tesfaye S et al. Diabetic neuropathies: update on definitions (Toronto consensus). Diabetes Care 2010 — 신경병증 정의 (v2 추가)</li>
+
+
+</ul></details></section>
+</main></div>
+<script>
+{const N=['ASCVD','CKD','신경병증','망막병증','심부전'],K=['ascvd','ckd','neuro','retina','hf','common'],T=[...N,'공통 규칙'],
+G=['●○●●','●●●◐','●○●◐','●◐◐◐','●◐●◐'],SV='http://www.w3.org/2000/svg';
+let v=[4,2,1,1,3],c=0,sel=4;const $=i=>document.getElementById(i);
+try{const s=JSON.parse(localStorage.getItem('dgsc-v2'));if(s?.length==5&&s.every(n=>n>=1&&n<=4))v=s}catch{}
+const P=(i,s)=>{const a=-Math.PI/2+i*2*Math.PI/5,r=(s+.6)*38;return[250+r*Math.cos(a),232+r*Math.sin(a)].map(n=>+n.toFixed(1))};
+const poly=f=>N.map((_,i)=>P(i,f(i)).join()).join(' ');
+function radar(){let h=`<polygon points="${poly(()=>4)}" fill="var(--band)"/><polygon points="${poly(()=>3)}" fill="var(--field)"/>`;
+ for(let s=0;s<5;s++)h+=`<polygon points="${poly(()=>s)}" fill="none" stroke="${s==3?'var(--hot)':'var(--grid)'}" stroke-width="${s==3?1.6:1}"/>`;
+ N.forEach((_,i)=>{const[a,b]=P(i,0),[x,y]=P(i,4);h+=`<line x1="${a}" y1="${b}" x2="${x}" y2="${y}" stroke="var(--grid)"/>`});
+ h+=`<polygon points="${poly(i=>v[i])}" fill="var(--shape)" fill-opacity=".45" stroke="var(--dot)" stroke-width="2"/>`;
+ N.forEach((n,i)=>{const[x,y]=P(i,i==0?4.95:i==1||i==4?5.4:5.05),X=Math.max(24,Math.min(476,x));
+  [1,2,3,4].forEach(s=>{const[a,b]=P(i,s),on=v[i]==s,g=G[i][s-1],r=on?14:7;
+   h+=`<g class="tk" role="button" tabindex="0" data-i="${i}" data-s="${s}" aria-label="${n} 병기 ${s}" aria-pressed="${on}"><circle class="hit" cx="${a}" cy="${b}" r="18" fill="transparent"/><circle cx="${a}" cy="${b}" r="${r}" fill="${on?(s>2?'var(--hot)':'var(--blue)'):g=='●'?'var(--dot)':'var(--field)'}" stroke="${on?(s>2?'var(--hot)':'var(--blue)'):'var(--dot)'}" stroke-width="2"/>${!on&&g=='◐'?`<path d="M${a} ${b-7}a7 7 0 0 0 0 14z" fill="var(--dot)"/>`:''}${on?`<text x="${a}" y="${b+6}" text-anchor="middle" font-size="17" font-weight="700" fill="var(--bg)">${s}</text>`:''}</g>`});
+  h+=`<g class="ax" role="button" tabindex="0" data-i="${i}" aria-label="${n} 정의 보기"><rect x="${X-46}" y="${y-19}" width="92" height="38" rx="6" fill="${i==c?'var(--blue)':'transparent'}"/><text x="${X}" y="${y+7}" text-anchor="middle" font-size="20" font-weight="700" fill="${i==c?'var(--bg)':'var(--ink)'}">${n}</text></g>`});
+ const f=document.activeElement?.closest?.('#radar g');const key=f&&[f.dataset.i,f.dataset.s];$('radar').innerHTML=h;
+ if(key)$('radar').querySelector(`g[data-i="${key[0]}"]${key[1]?`[data-s="${key[1]}"]`:':not([data-s])'}`)?.focus({preventScroll:true})}
+function draw(){radar();const m=Math.max(...v),top=N.filter((_,i)=>v[i]==m).join(', ');
+ $('sum').innerHTML=`<b>${m}기</b><span>전체 병기 (가장 높은 ${top})<br>${m>2?'<span class="sev">중증당뇨병</span> 합병증 병기 3 이상':'합병증 병기로는 중증 아님. 대사 등급 3 이상이면 중증'}</span>`;
+ $('bar').innerHTML=T.map((n,i)=>`<button data-i="${i}" aria-pressed="${i==c}">${n}</button>`).join('');
+ K.forEach((k,i)=>{const d=$('d-'+k);d.hidden=i!=c;d.querySelectorAll('.st[data-s]').forEach(e=>e.classList.toggle('on',+e.dataset.s==v[i]))});
+ try{localStorage.setItem('dgsc-v2',JSON.stringify(v))}catch{}}
+function go(i,s,move=true){c=i;if(s)v[i]=s;draw();if(location.hash!='#'+K[i])try{history.replaceState(null,'','#'+K[i])}catch{}
+ if(!move)return;const d=$('d-'+K[i]),t=s&&d.querySelector(`.st[data-s="${s}"]`)||d,r=t.getBoundingClientRect();
+ if(r.top<60||r.top>innerHeight-160)t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}
+const act=e=>{const g=e.target.closest('g[data-i]');if(g)go(+g.dataset.i,+g.dataset.s||0)};
+$('radar').addEventListener('click',act);$('radar').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();act(e)}});
+$('bar').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i,0)});
+document.querySelector('.pre').addEventListener('click',e=>{const b=e.target.closest('button');if(b){v=b.dataset.p.split(',').map(Number);draw()}});
+document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('.st>.hd');if(b)go(c,+b.parentNode.dataset.s,false);
+ const x=e.target.closest('.all');if(x){const D=[...x.closest('.dom').querySelectorAll('details')],o=D.some(d=>!d.open);D.forEach(d=>d.open=o);x.textContent=o?'모두 접기':'모두 펼치기'}});
+let H=[];const txt=e=>{const x=e.cloneNode(true);x.querySelectorAll('li').forEach(n=>n.remove());return x.textContent.replace(/\s+/g,' ').trim()};function find(){const q=$('q').value.trim().toLowerCase();$('hits').textContent='';if(q.length<2)return;
+ H=[...document.querySelectorAll('.dom li,.dom tbody tr,.dom p.todo')].filter(e=>!e.closest('div.todo')&&txt(e).toLowerCase().includes(q));
+ if(!H.length){const p=document.createElement('p');p.textContent='찾은 곳이 없습니다. v2 정의에 쓰이지 않는 코드일 수 있습니다.';$('hits').append(p);return}
+ H.slice(0,12).forEach((e,i)=>{const l=document.createElement('li'),b=document.createElement('button'),s=document.createElement('small'),d=e.closest('.dom'),t=e.closest('.st');
+  b.type='button';b.dataset.h=i;s.textContent=T[K.indexOf(d.id.slice(2))]+' · '+(t?t.dataset.s+(/^[1-4]$/.test(t.dataset.s)?'기':''):e.closest('details')?.querySelector('summary').textContent||'규칙');const x=txt(e),p=Math.max(0,x.toLowerCase().indexOf(q)-40);
+  b.append(s,(p?'…':'')+x.slice(p,p+120)+(x.length>p+120?'…':''));l.append(b);$('hits').append(l)})
+ if(H.length>12){const p=document.createElement('p');p.textContent=`외 ${H.length-12}곳. 더 자세히 입력해 보세요.`;$('hits').append(p)}}
+$('q').addEventListener('input',find);$('find').addEventListener('submit',e=>e.preventDefault());
+$('hits').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=H[+b.dataset.h];go(K.indexOf(t.closest('.dom').id.slice(2)),0,false);let d=t.closest('details');if(d)d.open=true;t.scrollIntoView({block:'center'});t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash')});
+const fromHash=()=>{const i=K.indexOf(location.hash.slice(1));if(i>=0)c=i;draw()};addEventListener('hashchange',fromHash);fromHash();
+window.claude?.hot?.snapshot?.(()=>({q:$('q').value}));window.claude?.hot?.ready?.(d=>{if(d?.q){$('q').value=d.q;find()}});}
+</script></body></html>
